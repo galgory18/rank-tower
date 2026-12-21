@@ -1,0 +1,19 @@
+name = "rank-tower-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Optional Cloudflare Worker proxy for RANK TOWER.
+# 1) npx wrangler kv namespace create RT_KV      → copy the id below
+# 2) npx wrangler secret put GENRANK_API_KEY     → paste the grk_… key (never committed)
+# 3) npx wrangler deploy
+# 4) In the Worker's Triggers, add a Cron Trigger, e.g. "*/30 * * * *".
+#    Then build the static site with:  python3 scripts/build_static.py --site-url https://<user>.github.io/rank-tower --proxy
+#    so the pages ask /api/genrank/snapshot first (map the Worker route /api/* to this Worker).
+[[kv_namespaces]]
+binding = "RT_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+RT_MAX_CATEGORIES = "24"
+RT_LANGS = "ko,en"
+RT_GAP_MS = "2100"

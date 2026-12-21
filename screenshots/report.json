@@ -1,0 +1,290 @@
+{
+ "console": [],
+ "pageerrors": [],
+ "failed_requests": [],
+ "checks": {
+  "title": "RANK TOWER — AI 추천 순위로 탑 쌓기 | GenRank.com 지수 게임",
+  "h1": "RANK TOWER",
+  "preHtmlToday": 3,
+  "tutTitle": "떨어뜨리기",
+  "runStages": [
+   "services-restaurant-brands",
+   "software-entertainment-videostreaming",
+   "services-fitness"
+  ],
+  "bomRows": 8,
+  "spaceStartsDrop": true,
+  "midPlay": {
+   "phase": "playing",
+   "stage": 0,
+   "score": 1440,
+   "combo": 5,
+   "beams": 3,
+   "placed": 6,
+   "blocks": [
+    {
+     "rank": 8,
+     "name": "교촌치킨",
+     "x": 214,
+     "w": 200
+    },
+    {
+     "rank": 7,
+     "name": "탕화쿵푸마라탕",
+     "x": 216,
+     "w": 209
+    },
+    {
+     "rank": 6,
+     "name": "bhc",
+     "x": 218,
+     "w": 211
+    },
+    {
+     "rank": 5,
+     "name": "BBQ",
+     "x": 221,
+     "w": 213
+    },
+    {
+     "rank": 4,
+     "name": "동대문 엽기떡볶이",
+     "x": 224,
+     "w": 216
+    },
+    {
+     "rank": 3,
+     "name": "버거킹",
+     "x": 228,
+     "w": 221
+    }
+   ],
+   "current": {
+    "rank": 2,
+    "name": "샐러디"
+   },
+   "stages": [
+    "services-restaurant-brands",
+    "software-entertainment-videostreaming",
+    "services-fitness"
+   ],
+   "phaseTexts": {
+    "clearHidden": true,
+    "overHidden": true,
+    "startHidden": true
+   }
+  },
+  "afterStage1": {
+   "phase": "clear",
+   "stage": 0,
+   "score": 2900,
+   "combo": 7,
+   "beams": 3,
+   "placed": 8,
+   "blocks": [
+    {
+     "rank": 8,
+     "name": "교촌치킨",
+     "x": 214,
+     "w": 200
+    },
+    {
+     "rank": 7,
+     "name": "탕화쿵푸마라탕",
+     "x": 216,
+     "w": 209
+    },
+    {
+     "rank": 6,
+     "name": "bhc",
+     "x": 218,
+     "w": 211
+    },
+    {
+     "rank": 5,
+     "name": "BBQ",
+     "x": 221,
+     "w": 213
+    },
+    {
+     "rank": 4,
+     "name": "동대문 엽기떡볶이",
+     "x": 224,
+     "w": 216
+    },
+    {
+     "rank": 3,
+     "name": "버거킹",
+     "x": 228,
+     "w": 221
+    },
+    {
+     "rank": 2,
+     "name": "샐러디",
+     "x": 229,
+     "w": 222
+    },
+    {
+     "rank": 1,
+     "name": "맘스터치",
+     "x": 230,
+     "w": 252
+    }
+   ],
+   "current": {
+    "rank": 1,
+    "name": "맘스터치"
+   },
+   "stages": [
+    "services-restaurant-brands",
+    "software-entertainment-videostreaming",
+    "services-fitness"
+   ],
+   "phaseTexts": {
+    "clearHidden": false,
+    "overHidden": true,
+    "startHidden": true
+   }
+  },
+  "clearText": "1위 격차1위 맘스터치(111.0)가 2위 샐러디(92.7)를 18.3점 앞서요. 점수 비율은 1.20배.\n최소 격차상위 8개 중 가장 가까운 한 칸은 2위 샐러디 ↔ 3위 버거킹, 0.3점 차예요.\n가장 큰 벽가장 크게 벌어진 한 칸은 1위→2위, 18.3점 차예요.\n이번 주 발견이번 주 10개 지수 가운데 1·2위가 가장 가까운 곳은 ‘식당’ — 12.4점 차예요.",
+  "posterDownloaded": true,
+  "final": {
+   "phase": "clear",
+   "stage": 2,
+   "score": 9760,
+   "combo": 8,
+   "beams": 3,
+   "placed": 8,
+   "blocks": [
+    {
+     "rank": 8,
+     "name": "애니타임 피트니스",
+     "x": 237,
+     "w": 140
+    },
+    {
+     "rank": 7,
+     "name": "에이블짐",
+     "x": 240,
+     "w": 141
+    },
+    {
+     "rank": 6,
+     "name": "골프존",
+     "x": 240,
+     "w": 145
+    },
+    {
+     "rank": 5,
+     "name": "더클라임",
+     "x": 240,
+     "w": 147
+    },
+    {
+     "rank": 4,
+     "name": "SG골프",
+     "x": 240,
+     "w": 150
+    },
+    {
+     "rank": 3,
+     "name": "프렌즈 스크린",
+     "x": 239,
+     "w": 154
+    },
+    {
+     "rank": 2,
+     "name": "짐박스",
+     "x": 239,
+     "w": 164
+    },
+    {
+     "rank": 1,
+     "name": "스포애니",
+     "x": 242,
+     "w": 252
+    }
+   ],
+   "current": {
+    "rank": 1,
+    "name": "스포애니"
+   },
+   "stages": [
+    "services-restaurant-brands",
+    "software-entertainment-videostreaming",
+    "services-fitness"
+   ],
+   "phaseTexts": {
+    "clearHidden": false,
+    "overHidden": true,
+    "startHidden": true
+   }
+  },
+  "finalStats": "점수\n9,760\n최고 콤보\n×8\n완성한 지수\n3/3\n쌓은 블록\n24",
+  "copyLabel": "복사했어요",
+  "overAfterMisses": {
+   "phase": "over",
+   "stage": 0,
+   "score": 0,
+   "combo": 0,
+   "beams": 0,
+   "placed": 0,
+   "blocks": [],
+   "current": {
+    "rank": 8,
+    "name": "교촌치킨"
+   },
+   "stages": [
+    "services-restaurant-brands",
+    "software-entertainment-videostreaming",
+    "services-fitness"
+   ],
+   "phaseTexts": {
+    "clearHidden": true,
+    "overHidden": false,
+    "startHidden": true
+   }
+  },
+  "overTitle": "기둥이 바닥났어요",
+  "topple": {
+   "phase": "over",
+   "placed": [],
+   "title": "탑이 무너졌어요"
+  },
+  "catTitle": "외식 프랜차이즈",
+  "catPlayHref": "../index.html?c=services-restaurant-brands",
+  "entityH1": "맘스터치",
+  "questionH1": "치킨 프랜차이즈 순위 알려줘",
+  "deepLink": [
+   "software-entertainment-videostreaming",
+   "services-telecom",
+   "places-cafes"
+  ],
+  "mobileOverflow": 0,
+  "mobileTapDrops": true,
+  "mobileOverflowPlay": 0,
+  "enTitle": "RANK TOWER — stack the brands AI recommends | GenRank.com index game",
+  "enH1": "RANK TOWER",
+  "enClear": "#1 GAP#1 The Lord of the Rings (164.5) leads #2 A Song of Ice and Fire (133.9) by 30.6 points — a 1.23× score ratio.\nCLOSEST CALLThe tightest step in the top 8 is #4 The Wheel of Time vs #5 The Stormlight Archive: 3.5 points apart.\nBIGGEST WALLThe widest single step is #1 → #2: 30.6 points.\nWEEKLY FINDOf 4 indexes this week, the closest #1–#2 race is “Tourist Attractions” — 11.9 points apart."
+ },
+ "screens": [
+  "01_start_ko.png",
+  "02_tutorial_ko.png",
+  "03_play_ko.png",
+  "04_clear_ko.png",
+  "05_clear2_ko.png",
+  "06_final_ko.png",
+  "07_over_miss_ko.png",
+  "08_over_topple_ko.png",
+  "09_category_ko.png",
+  "10_deeplink_play_ko.png",
+  "11_mobile_start_ko.png",
+  "12_mobile_play_ko.png",
+  "13_mobile_bom_ko.png",
+  "14_start_en.png",
+  "15_play_en.png",
+  "16_clear_en.png",
+  "17_category_en.png"
+ ],
+ "console_errors": []
+}

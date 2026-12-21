@@ -1,0 +1,42 @@
+name: refresh-genrank-snapshot
+
+# Weekly: Monday 06:00 KST (Sunday 21:00 UTC), after GenRank's Korean weekly run.
+on:
+  schedule:
+    - cron: "0 21 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh snapshot from GenRank API v2
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          RT_MAX_CATEGORIES: "200"
+          RT_WITH_QUESTIONS: "20"
+        run: python3 scripts/refresh_snapshot.py --lang ko --lang en
+
+      - name: Rebuild static pages
+        run: python3 scripts/build_static.py --site-url "${{ vars.RT_SITE_URL }}"
+
+      - name: Commit if changed
+        run: |
+          git config user.name "rank-tower-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/snapshot.json index.html en/index.html c e q en/c en/e en/q assets/og sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No changes — rankings unchanged this week."
+          else
+            git commit -m "data: refresh GenRank snapshot $(date -u +%Y-%m-%d)"
+            git push
+          fi

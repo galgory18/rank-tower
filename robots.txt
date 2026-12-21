@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://galgory18.github.io/rank-tower/sitemap.xml

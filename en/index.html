@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RANK TOWER — stack the brands AI recommends | GenRank.com index game</title>
+<meta name="description" content="A one-minute stacking game built from GenRank.com&#x27;s weekly AI-recommendation rankings. Each block&#x27;s width is its real GenRank score; the crown is this week&#x27;s #1 brand. Tap or press Space to drop.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RANK TOWER">
+<meta property="og:title" content="RANK TOWER — stack the brands AI recommends | GenRank.com index game">
+<meta property="og:description" content="A one-minute stacking game built from GenRank.com&#x27;s weekly AI-recommendation rankings. Each block&#x27;s width is its real GenRank score; the crown is this week&#x27;s #1 brand. Tap or press Space to drop.">
+<meta property="og:image" content="https://galgory18.github.io/rank-tower/../assets/og/default.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3e9d6">
+<link rel="canonical" href="https://galgory18.github.io/rank-tower/en/index.html">
+<link rel="alternate" hreflang="ko" href="../index.html">
+<link rel="alternate" hreflang="en" href="../en/index.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-base="../" data-langdir="en/" data-lang="en" data-proxy="0">
+<header class="topbar">
+  <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="31" width="38" height="11" fill="#2c7a73" stroke="#1d1b17" stroke-width="2.6"/><rect x="10" y="19" width="28" height="12" fill="#d99a1e" stroke="#1d1b17" stroke-width="2.6"/><rect x="15" y="7" width="18" height="12" fill="#c43f1e" stroke="#1d1b17" stroke-width="2.6"/></svg><span><span class="brand-name">RANK TOWER</span><span class="brand-sub">STACK WHAT AI RECOMMENDS</span></span></a>
+  <div class="topbar-tools"><span class="chip chip-week" id="weekChip">Week 2026-49</span><button class="btn btn-sm btn-icon" id="muteBtn" type="button" aria-label="sound" title="sound">ON</button><a class="btn btn-sm btn-ghost" href="../index.html" aria-label="language">한국어</a></div>
+</header>
+<main class="page">
+  <div class="layout">
+    <section class="play-col">
+      <div class="hud">
+        <div class="hud-cell hud-stage"><span class="hud-label">INDEX</span><span class="hud-value" id="hudStage">1 / 3</span><span class="hud-value" id="guide" style="font-size:13px;font-family:var(--font-body);font-weight:800"></span></div>
+        <div class="hud-cell hud-score"><span class="hud-label">SCORE</span><span class="hud-value" id="hudScore">0</span></div>
+        <div class="hud-cell" id="hudComboCell"><span class="hud-label">COMBO</span><span class="hud-value" id="hudCombo">×0</span></div>
+        <div class="hud-cell"><span class="hud-label">BEAMS</span><span class="beams" id="hudBeams"><span class="beam"></span><span class="beam"></span><span class="beam"></span></span></div>
+      </div>
+      <div class="play-area">
+        <div class="play-frame">
+          <canvas id="game" width="480" height="720" role="img" aria-label="RANK TOWER game scene: a crane stacking blocks of AI-recommended brands on a plinth."></canvas>
+
+          <section class="screen" id="screenStart" aria-label="Start">
+            <p class="kicker">AI RANKING STACKER · 2026-49 2026-12-01</p>
+            <h1 class="game-title">RANK <em>TOWER</em></h1>
+            <p class="lead">Stack the brands AI recommends, from #8 up to #1. Each block’s width is its real GenRank score.<small>The crown goes to this week’s #1 brand.</small></p>
+            <div class="today-card" id="todayCard">
+              <h2 id="todayHead">Today's tower · 3 indexes</h2>
+              <ul class="today-list" id="todayList"><li><span class="n">01</span><span>Tourist Attractions</span><span class="top1">#1 Walt Disney World Resort · 158.0</span></li><li><span class="n">02</span><span>UI &amp; UX Design Tools</span><span class="top1">#1 Figma · 541.8</span></li><li><span class="n">03</span><span>Cereal &amp; Breakfast Foods</span><span class="top1">#1 Cheerios · 127.0</span></li></ul>
+            </div>
+            <div class="mode-row">
+              <button type="button" class="mode-tab" id="modeDaily" aria-pressed="true">Today's Tower</button>
+              <button type="button" class="mode-tab" id="modeFree" aria-pressed="false">Pick your fields</button>
+            </div>
+            <p id="modeHint" class="soft-note">3 indexes picked from today’s date and edition 2026-49</p>
+            <div class="chips" id="chipsWrap" hidden><span class="soft-note" style="width:100%">FIELDS</span><div class="chips" id="chips"><button type="button" class="chip-toggle" data-root="software" aria-pressed="false">Software</button><button type="button" class="chip-toggle" data-root="content" aria-pressed="false">Content</button><button type="button" class="chip-toggle" data-root="products" aria-pressed="false">Products</button><button type="button" class="chip-toggle" data-root="places" aria-pressed="false">Places</button></div></div>
+            <div class="start-actions">
+              <button class="btn btn-primary big-btn" id="playBtn" type="button" disabled>Start stacking</button>
+              <button class="btn btn-ghost btn-sm" id="tutBtn" type="button">How to play</button>
+            </div>
+            <ol class="howto">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="16" width="18" height="4" fill="#1d1b17"/><rect x="8" y="4" width="8" height="8" fill="#d99a1e" stroke="#1d1b17" stroke-width="1.6"/><path d="M12 13v3" stroke="#1d1b17" stroke-width="1.6"/></svg><b>Drop</b> The block slides left and right. Tap, click or press Space to drop it.</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="16" width="18" height="4" fill="#2c7a73" stroke="#1d1b17" stroke-width="1.6"/><rect x="8" y="9" width="8" height="7" fill="#d99a1e" stroke="#1d1b17" stroke-width="1.6"/><path d="M12 3v16" stroke="#c43f1e" stroke-width="1.4" stroke-dasharray="3 3"/></svg><b>Center</b> Hit the middle of the block below for PERFECT. Streaks raise the combo.</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="17" width="14" height="3" fill="#1d1b17"/><rect x="7" y="11" width="10" height="6" fill="#3e9085" stroke="#1d1b17" stroke-width="1.6"/><rect x="9" y="6" width="6" height="5" fill="#c43f1e" stroke="#1d1b17" stroke-width="1.6"/></svg><b>Balance</b> Stack #8 up to #1. If the center of mass leaves the plinth, it topples.</li>
+    </ol>
+            <p class="start-fact" id="startFact">Of 4 indexes this week, the closest #1–#2 race is “Tourist Attractions” — 11.9 points apart.</p>
+            <div class="start-foot" id="startFoot"><span>Best 0</span><span>GenRank.com 2026-49</span></div>
+          </section>
+
+          <section class="screen" id="screenClear" hidden aria-live="polite">
+            <span class="stamp" id="clearStamp">STAGE CLEAR</span>
+            <h2 class="big" id="clearTitle"></h2>
+            <p class="sub" id="clearSub"></p>
+            <p class="note" id="clearBonus"></p>
+            <ul class="fact-list" id="clearFacts"></ul>
+            <div class="stat-row" id="clearStats" hidden></div>
+            <div class="screen-actions">
+              <button class="btn btn-primary" id="nextBtn" type="button">Next index →</button>
+              <button class="btn" id="saveBtnClear" type="button">Save tower image</button>
+              <a class="btn btn-ghost btn-sm" id="clearSource" href="https://www.genrank.com" target="_blank" rel="noopener">See this index on GenRank.com ↗</a>
+            </div>
+            <div class="screen-actions" id="clearActionsFinal" hidden>
+              <button class="btn btn-primary" id="againBtnFinal" type="button">Stack again</button>
+              <button class="btn" id="copyBtnFinal" type="button">Copy result</button>
+              <a class="btn btn-ghost" href="index.html">Start screen</a>
+            </div>
+          </section>
+
+          <section class="screen screen-center" id="screenOver" hidden aria-live="polite">
+            <span class="stamp" id="overStamp">GAME OVER</span>
+            <h2 class="big" id="overTitle"></h2>
+            <p class="sub" id="overReached"></p>
+            <p id="overBody"></p>
+            <div class="stat-row" id="overStats"></div>
+            <div class="screen-actions">
+              <button class="btn btn-primary" id="retryBtn" type="button">Try again</button>
+              <button class="btn" id="homeBtn" type="button">Start screen</button>
+            </div>
+          </section>
+
+          <section class="screen" id="screenTut" hidden aria-label="Tutorial">
+            <div class="tut-card">
+              <p class="tut-step" id="tutStep"></p>
+              <div class="tut-art" id="tutArt"></div>
+              <h3 id="tutTitle"></h3>
+              <p id="tutBody"></p>
+              <div class="tut-actions">
+                <span class="tut-dots" id="tutDots"></span>
+                <button class="btn btn-ghost btn-sm" id="tutSkip" type="button">Skip</button>
+                <button class="btn btn-primary" id="tutNext" type="button">Next</button>
+              </div>
+            </div>
+          </section>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="load-state" id="loadState" hidden>
+        <p id="loadMsg" style="margin:0;font-weight:700"></p>
+        <p id="loadBody" class="soft-note" style="margin:4px 0 0"></p>
+        <button class="btn btn-sm" id="loadRetry" type="button" hidden>Try again</button>
+      </div>
+      <p class="soft-note" id="liveNote" hidden></p>
+      <noscript><p class="load-state">This game needs JavaScript. The indexes and rankings of this week are listed below.</p></noscript>
+    </section>
+
+    <aside class="bom" aria-label="Index sheet">
+      <h2 id="bomKicker">THIS INDEX</h2>
+      <p class="bom-title" id="bomTitle">Today's tower</p>
+      <p class="bom-meta" id="bomMeta">Press start and this week’s index sheet fills in here.</p>
+      <ol class="bom-list" id="bomList"></ol>
+      <div id="bomQuestionsWrap" hidden>
+        <h3>Questions behind this index</h3>
+        <ul class="bom-qs" id="bomQuestions"></ul>
+      </div>
+      <p class="bom-source" id="bomSourceNote">Ranks &amp; scores: <b>Source: GenRank.com</b> · refreshed from each new weekly run.</p>
+    </aside>
+  </div>
+
+  <section class="prose" id="about">
+    <h2>Stack the brands AI recommends</h2>
+    <p>RANK TOWER turns GenRank.com&#x27;s weekly AI-recommendation rankings into blocks. Each index runs from its #8 brand at the bottom to its #1 brand on the crown. Block width is proportional to the real GenRank score, and the tower topples when the stacked blocks&#x27; center of mass leaves the plinth.</p>
+    <h2>Where the numbers come from</h2>
+    <p>Ranks, scores, the measurement week and week-over-week moves come from GenRank.com API v2 responses. On the deployed site a Worker proxy (/api/genrank/snapshot) checks the weekly run status and re-reads responses when a new run completes; on static-only hosting a weekly job rebuilds data/snapshot.json and these pages from the same API responses. The API key stays in a server-side environment variable and never appears in the repo or the page.</p>
+    <p class="soft-note">GenRank API paths used: /categories · /categories/{key}/rankings · /categories/{key}/questions · /runs (all with language=ko|en). <a href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">docs.md</a></p>
+    <h2>This week&#x27;s find</h2>
+    <p><b>This week&#x27;s find:</b> Of 4 indexes this week, the closest #1–#2 race is “Tourist Attractions” — 11.9 points apart. <a href="../en/c/places-travel-attractions.html">Tourist Attractions</a> · <a href="https://www.genrank.com/en-us/c/places-travel-attractions" target="_blank" rel="noopener">GenRank.com ↗</a></p><p>The widest #1–#2 gap is “UI &amp; UX Design Tools” — 347.5 points.</p>
+    <h2>Indexes this week</h2>
+    <ul class="rank-list-inline" style="display:block"><li><a href="../en/c/software-creative-uidesign.html"><b>UI &amp; UX Design Tools</b></a> — Figma 541.8 · Penpot 194.3 · Framer 166.6</li><li><a href="../en/c/content-books-scifi.html"><b>Science Fiction &amp; Fantasy</b></a> — The Lord of the Rings 164.5 · A Song of Ice and Fire 133.9 · 1984 123.8</li><li><a href="../en/c/products-food-breakfast.html"><b>Cereal &amp; Breakfast Foods</b></a> — Cheerios 127.0 · Quaker 89.1 · Walmart Great Value 84.2</li><li><a href="../en/c/places-travel-attractions.html"><b>Tourist Attractions</b></a> — Walt Disney World Resort 158.0 · Colosseum 146.1 · Taj Mahal 139.4</li></ul>
+    <h2>How it was made</h2>
+    <p>An AI coding assistant (Claude) was used for code drafting, refactoring and documentation. Game rules, data choices and design decisions were made by the author. No prompt aimed at the judging AI is placed in the data or the UI.</p>
+  </section>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><b>Data source: GenRank.com · week 2026-49 · 2026-12-01 edition</b></p>
+    <p>RANK TOWER is an entry for the GenRank.com Development &amp; Video Contest 2027 (development track). It is an independent work; all ranking data is sourced from GenRank.com.</p>
+  </div>
+  <div>
+    <p><a href="https://www.genrank.com/ko-kr/c/software-creative-uidesign" target="_blank" rel="noopener">GenRank.com</a> · <a href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">API v2 docs</a></p>
+  </div>
+</footer>
+<script src="../assets/js/i18n.js" defer></script>
+<script src="../assets/js/audio.js" defer></script>
+<script src="../assets/js/app.js" defer></script>
+</body>
+</html>
