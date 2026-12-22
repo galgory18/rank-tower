@@ -47,6 +47,7 @@
 
   var dom = {
     canvas: $("#game"), playFrame: $(".play-frame"), playArea: $(".play-area"),
+    playCol: $(".play-col"), hud: $(".hud"),
     hudStage: $("#hudStage"), hudScore: $("#hudScore"), hudCombo: $("#hudCombo"), hudBeams: $("#hudBeams"),
     hudComboCell: $("#hudComboCell"),
     screenStart: $("#screenStart"), screenClear: $("#screenClear"), screenOver: $("#screenOver"), screenTut: $("#screenTut"),
@@ -62,6 +63,7 @@
     clearStamp: $("#clearStamp"), clearTitle: $("#clearTitle"), clearSub: $("#clearSub"), clearFacts: $("#clearFacts"),
     clearBonus: $("#clearBonus"), nextBtn: $("#nextBtn"), saveBtnClear: $("#saveBtnClear"), clearSource: $("#clearSource"),
     clearStats: $("#clearStats"), clearActionsFinal: $("#clearActionsFinal"), copyBtnFinal: $("#copyBtnFinal"), againBtnFinal: $("#againBtnFinal"),
+    shareBtn: $("#shareBtn"), sharePreview: $("#sharePreview"), sharePreviewWrap: $("#sharePreviewWrap"), shareMsg: $("#shareMsg"),
     // over screen
     overTitle: $("#overTitle"), overBody: $("#overBody"), overStats: $("#overStats"), overReached: $("#overReached"),
     retryBtn: $("#retryBtn"), homeBtn: $("#homeBtn"),
@@ -80,6 +82,7 @@
     score: 0, combo: 0, bestCombo: 0, beams: 3, placedBlocks: 0, stageScore: 0,
     tilt: 0, targetTilt: 0, shake: 0, time: 0, lastTs: 0, raf: 0,
     runStart: 0, runTime: 0, maxRankReached: 8, source: "snapshot", live: false,
+    genAt: "", genAtShort: "", metaSource: "",
     tutorialPending: false, busy: false
   };
 
@@ -100,12 +103,23 @@
     });
   }
 
+  function kstFromIso(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return new Date(d.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ");
+  }
+
   function normalizeSnapshot(snap, live) {
     if (!snap || !snap.langs) throw new Error("bad snapshot");
     var L = snap.langs[LANG] || snap.langs.ko;
     if (!L) throw new Error("no language data");
     S.snap = snap; S.L = L; S.cats = L.categories || {};
-    S.live = !!(snap.meta && snap.meta.source === "genrank-api-v2");
+    var meta = snap.meta || {};
+    S.metaSource = meta.source || "";
+    S.genAtShort = kstFromIso(meta.generated_at || "");
+    S.genAt = S.genAtShort ? S.genAtShort + " KST" : "—";
+    S.live = !!(meta.source === "genrank-api-v2");
     S.source = S.live ? "api" : "snapshot";
     S.pool = (L.order || Object.keys(S.cats)).filter(function (k) {
       var c = S.cats[k]; return c && c.rankings && c.rankings.length >= 8 && c.week;
@@ -191,10 +205,11 @@
 
   /* ---------- start screen rendering ---------- */
   function renderStart() {
-    // week chip
-    var wc = $("#weekChip"); if (wc) wc.textContent = t("week.label", { week: S.L.week || "—" });
+    // week + snapshot chip
+    var wc = $("#weekChip");
+    if (wc) wc.textContent = t("week.chip", { week: S.L.week || "—", built: S.genAtShort || "—" });
     var wk = $("#weekChip"); if (wk) wk.hidden = !S.L.week;
-    if (dom.startFoot) dom.startFoot.innerHTML = "<span>" + esc(t("best", { score: fmt(best.score) })) + "</span><span>" + esc(S.snap.meta && S.snap.meta.source === "genrank-api-v2" ? "GenRank API v2" : "GenRank.com " + (S.L.week || "")) + "</span>";
+    if (dom.startFoot) dom.startFoot.innerHTML = "<span>" + esc(t("best", { score: fmt(best.score) })) + "</span><span>" + esc(t("start.source", { built: S.genAtShort || "—" })) + "</span>";
 
     S.todayKeys = pickDailyKeys();
     renderTodayList();
@@ -239,6 +254,22 @@
   }
 
   /* ---------- run / stage setup ---------- */
+  function blurFocus() {
+    try {
+      var el = document.activeElement;
+      if (el && el !== document.body && el.blur) el.blur();
+    } catch (e) {}
+  }
+
+  function scrollToBoard() {
+    var target = dom.hud || dom.playFrame;
+    if (!target || !target.scrollIntoView) return;
+    var reduce = false;
+    try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    try { target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+    catch (e) { try { target.scrollIntoView(true); } catch (e2) {} }
+  }
+
   function beginRun(forcedKeys) {
     Snd.resume(); Snd.start();
     var keys = forcedKeys && forcedKeys.length ? forcedKeys.slice() : (S.mode === "daily" ? pickDailyKeys() : pickFreeKeys());
@@ -251,7 +282,9 @@
     dom.screenStart.hidden = true; dom.screenClear.hidden = true; dom.screenOver.hidden = true; dom.screenTut.hidden = true;
     setupStage();
     updateHud();
+    blurFocus();
     if (!S.raf) { S.lastTs = 0; S.raf = requestAnimationFrame(loop); }
+    if (typeof requestAnimationFrame !== "undefined") requestAnimationFrame(scrollToBoard); else scrollToBoard();
   }
 
   function stageCategory() { return S.cats[S.stages[S.stage]]; }
@@ -328,7 +361,7 @@
     } else if (dom.bomQuestionsWrap) {
       dom.bomQuestionsWrap.hidden = true;
     }
-    if (dom.bomSourceNote) dom.bomSourceNote.innerHTML = t("bom.source");
+    if (dom.bomSourceNote) dom.bomSourceNote.innerHTML = t("bom.source", { week: cat.week || S.L.week || "—", generated: S.genAt || "—" });
   }
 
   function markBomProgress() {
@@ -765,7 +798,7 @@
     });
     if (!final || S.stage === 0) {
       var gc = globalClosestRace();
-      if (gc) dom.clearFacts.appendChild(el("li", "global", '<span class="tag">' + esc(t("fact.global.tag")) + "</span>" + esc(t("fact.global", { n: gc.n, cat: gc.cat.name, g: fmtScore(gc.gap) }))));
+      if (gc) dom.clearFacts.appendChild(el("li", "global", '<span class="tag">' + esc(t("fact.global.tag")) + "</span>" + esc(t("fact.global", { n: gc.n, cat: gc.cat.name, g: fmtScore(gc.gap), week: S.L.week || "—" }))));
     }
     dom.clearSource.href = categorySourceUrl(cat);
     dom.clearSource.textContent = t("play.source");
@@ -781,6 +814,8 @@
         '<div class="stat-box"><span>' + esc(t("stat.blocks")) + '</span><b>' + S.placedBlocks + '</b></div>';
     }
     saveBest();
+    showShareMsg("");
+    refreshShareCard();
     dom.screenClear.hidden = false;
     dom.screenClear.dataset.final = final ? "1" : "0";
   }
@@ -867,31 +902,107 @@
     return cv;
   }
 
-  function savePoster() {
+  function posterFileName() {
+    return "rank-tower-" + (S.stages[S.stage] || "tower") + "-" + (S.L.week || "") + ".png";
+  }
+
+  var shareCardCanvas = null;
+
+  function refreshShareCard() {
     var cv = buildPoster(); if (!cv) return;
+    shareCardCanvas = cv;
+    if (dom.sharePreview) {
+      try { dom.sharePreview.src = cv.toDataURL("image/png"); dom.sharePreview.alt = t("share.previewAlt"); } catch (e) {}
+    }
+    if (dom.sharePreviewWrap) dom.sharePreviewWrap.hidden = false;
+  }
+
+  function savePoster() {
+    var cv = shareCardCanvas || buildPoster(); if (!cv) return;
     Snd.stamp();
     try {
       cv.toBlob(function (blob) {
+        if (!blob) return;
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a");
-        a.href = url; a.download = "rank-tower-" + (S.stages[S.stage] || "tower") + "-" + (S.L.week || "") + ".png";
+        a.href = url; a.download = posterFileName();
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       }, "image/png");
     } catch (e) { /* ignore */ }
   }
 
-  function copyResult() {
-    var text = t("share.text", { score: fmt(S.score), combo: S.bestCombo, stages: S.stages.length, url: location.origin === "null" ? "RANK TOWER" : location.origin + location.pathname });
-    function done() { Snd.click(); var b = dom.copyBtnFinal; if (b) { var old = b.textContent; b.textContent = t("play.copied"); setTimeout(function () { b.textContent = old; }, 1400); } }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
-    else fallback();
-    function fallback() {
-      var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); } catch (e) {}
-      ta.remove(); done();
+  function shareUrl() {
+    return location.origin === "null" ? "RANK TOWER" : location.origin + location.pathname;
+  }
+
+  function shareTextNow() {
+    return t("share.text", { score: fmt(S.score), combo: S.bestCombo, stages: S.stages.length, url: shareUrl() });
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove(); return ok;
+  }
+
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(legacyCopy(text)); });
+      } else {
+        resolve(legacyCopy(text));
+      }
+    });
+  }
+
+  function showShareMsg(msg) {
+    if (dom.shareMsg) {
+      dom.shareMsg.textContent = msg || "";
+      dom.shareMsg.hidden = !msg;
     }
+    if (msg) toast(msg);
+  }
+
+  function shareCard() {
+    Snd.click();
+    var text = shareTextNow();
+    var title = "RANK TOWER — " + t("poster.headline");
+
+    function fallback() {
+      copyText(text).then(function (copied) {
+        if (copied) { showShareMsg(t("share.fallbackCopied")); }
+        else { showShareMsg(t("share.fallbackDownloaded")); savePoster(); }
+      });
+    }
+
+    if (!navigator.share) { fallback(); return; }
+
+    function shareWithBlob(blob) {
+      var data = { title: title, text: text };
+      var file = null;
+      try { if (blob && typeof File !== "undefined") file = new File([blob], posterFileName(), { type: "image/png" }); } catch (e) { file = null; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
+      if (location.origin !== "null") data.url = shareUrl();
+      navigator.share(data).then(function () { showShareMsg(t("share.done")); }, function (err) {
+        if (err && err.name === "AbortError") return;
+        fallback();
+      });
+    }
+
+    var cv = shareCardCanvas || buildPoster();
+    if (cv && cv.toBlob) {
+      try { cv.toBlob(function (blob) { shareWithBlob(blob); }, "image/png"); return; } catch (e) {}
+    }
+    shareWithBlob(null);
+  }
+
+  function copyResult() {
+    var text = shareTextNow();
+    function done() { Snd.click(); var b = dom.copyBtnFinal; if (b) { var old = b.textContent; b.textContent = t("play.copied"); setTimeout(function () { b.textContent = old; }, 1400); } }
+    copyText(text).then(done);
   }
 
   /* ---------- tutorial ---------- */
@@ -905,6 +1016,7 @@
     S.tutorialPending = !!pendingStart;
     tutIndex = 0; renderTutorial();
     dom.screenTut.hidden = false;
+    blurFocus();
     Snd.click();
   }
   function renderTutorial() {
@@ -920,7 +1032,9 @@
   function closeTutorial(startNow) {
     dom.screenTut.hidden = true;
     try { localStorage.setItem("rt_tut_v1", "1"); } catch (e) {}
+    blurFocus();
     if (startNow) { S.tutorialPending = false; beginRun(); }
+    else scrollToBoard();
   }
 
   /* ---------- main loop ---------- */
@@ -983,10 +1097,19 @@
       dom.canvas.addEventListener("pointerdown", function (e) { e.preventDefault(); if (S.phase === "playing") drop(); });
     }
     document.addEventListener("keydown", function (e) {
-      if (e.code === "Space" || e.code === "ArrowDown" || e.code === "Enter") {
-        var tag = (document.activeElement && document.activeElement.tagName) || "";
-        if (tag === "BUTTON" || tag === "A" || tag === "INPUT") return;
-        if (S.phase === "playing") { e.preventDefault(); drop(); }
+      var el = document.activeElement || null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return;
+      var tutOpen = dom.screenTut && !dom.screenTut.hidden;
+      var inPlay = S.phase === "playing" || S.phase === "dropping" || S.phase === "topple" || S.phase === "clear-pending" || S.phase === "over-pending";
+      var scrollKey = e.code === "Space" || e.code === "ArrowDown" || e.code === "ArrowUp" || e.code === "ArrowLeft" || e.code === "ArrowRight";
+      var buttonFocused = !!(el && el.tagName === "BUTTON" && el.offsetParent !== null);
+      if ((inPlay || tutOpen) && scrollKey) {
+        // Keep Space / arrow keys from scrolling the page while the tower is in play or the tutorial is open.
+        // A focused button keeps Space for its own activation; Enter is never blocked.
+        if (!(buttonFocused && e.code === "Space")) e.preventDefault();
+      }
+      if (S.phase === "playing" && !buttonFocused && (e.code === "Space" || e.code === "ArrowDown" || e.code === "Enter")) {
+        drop();
       }
       if (e.code === "Escape" && !dom.screenTut.hidden) closeTutorial(false);
     });
@@ -1009,6 +1132,7 @@
     if (dom.tutSkip) dom.tutSkip.addEventListener("click", function () { closeTutorial(S.tutorialPending); });
     if (dom.nextBtn) dom.nextBtn.addEventListener("click", nextStage);
     if (dom.saveBtnClear) dom.saveBtnClear.addEventListener("click", savePoster);
+    if (dom.shareBtn) dom.shareBtn.addEventListener("click", shareCard);
     if (dom.copyBtnFinal) dom.copyBtnFinal.addEventListener("click", copyResult);
     if (dom.againBtnFinal) dom.againBtnFinal.addEventListener("click", function () { dom.screenClear.hidden = true; beginRun(); });
     if (dom.retryBtn) dom.retryBtn.addEventListener("click", function () { dom.screenOver.hidden = true; beginRun(S.stages.slice()); });
@@ -1062,5 +1186,5 @@
   else loadData();
 
   // test / debug hooks (used by tests/verify.py)
-  window.__RT__ = { state: S, beginRun: beginRun, drop: drop, t: t };
+  window.__RT__ = { state: S, beginRun: beginRun, drop: drop, shareCard: shareCard, buildPoster: buildPoster, t: t };
 })();

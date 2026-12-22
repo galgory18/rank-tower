@@ -5,6 +5,14 @@ no API key-looking strings, no noindex, sitemap covers all pages."""
 import os, re, sys, urllib.parse, json, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = ""
+try:
+    _idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    _m = re.search(r'<link rel="canonical" href="([^"]+)"', _idx)
+    if _m:
+        SITE = _m.group(1).rsplit("/", 1)[0].rstrip("/")
+except Exception:
+    SITE = ""
 errors, warnings = [], []
 pages = []
 SKIP = {".git", "node_modules", "screenshots", "tests", "scripts", "docs"}
@@ -30,14 +38,25 @@ for page in pages:
     if not m:
         errors.append((rel, "missing og:image"))
     else:
-        ogp = os.path.normpath(os.path.join(os.path.dirname(page), m.group(1)))
-        if not os.path.exists(ogp):
+        ogv = html.unescape(m.group(1))
+        if SITE and ogv.startswith(SITE + "/"):
+            ogp = os.path.join(ROOT, ogv[len(SITE) + 1:])
+        elif ogv.startswith(("http://", "https://")):
+            ogp = ""  # external og:image: cannot check offline
+        else:
+            ogp = os.path.normpath(os.path.join(os.path.dirname(page), ogv))
+        if ogp and not os.path.exists(ogp):
             errors.append((rel, "og:image missing file: " + m.group(1)))
     if "noindex" in txt: errors.append((rel, "noindex present"))
     if re.search(r"grk_[A-Za-z0-9]{8,}", txt): errors.append((rel, "API key-looking string in page"))
     base = os.path.dirname(page)
     for h in href_re.findall(txt):
         h = html.unescape(h)
+        if SITE and h.startswith(SITE + "/"):
+            target = os.path.join(ROOT, urllib.parse.unquote(h[len(SITE) + 1:].split("#")[0].split("?")[0]))
+            if not os.path.exists(target):
+                errors.append((rel, "broken site link: " + h))
+            continue
         if h.startswith(("http://", "https://", "mailto:", "#", "data:", "javascript:")):
             continue
         path = h.split("#")[0].split("?")[0]
@@ -50,7 +69,12 @@ for page in pages:
 # sitemap coverage
 sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
 locs = re.findall(r"<loc>([^<]+)</loc>", sm)
-listed = set(urllib.parse.unquote(u) for u in locs)
+listed = set()
+for u in locs:
+    u = urllib.parse.unquote(u)
+    if SITE and u.startswith(SITE + "/"):
+        u = u[len(SITE) + 1:]
+    listed.add(u)
 for page in pages:
     rel = os.path.relpath(page, ROOT)
     if rel == "404.html":

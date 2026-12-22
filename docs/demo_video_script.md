@@ -3,7 +3,7 @@
 ## A. GenRank 개발 트랙 · Chroma Awards용 (60~90초, 가로 16:9 또는 세로 9:16)
 
 - **핵심**: "영상만 봐도 무엇을 하는지 안다" + "GenRank.com과 API가 나온다" (인기상·확산 점수 조건).
-- **녹화 전 준비**: 배포 주소(`https://<user>.github.io/rank-tower/`)를 브라우저 전체 화면으로 열고, 시크릿 창에서 시작해 튜토리얼이 뜨는 상태로 녹화 시작.
+- **녹화 전 준비**: 배포 주소(`https://galgory18.github.io/rank-tower/`)를 브라우저 전체 화면으로 열고, 시크릿 창에서 시작해 튜토리얼이 뜨는 상태로 녹화 시작.
 - **소리**: 효과음이 들리도록 시스템 소리를 녹음(브라우저 탭 소리 포함). 자막은 화면 아래 고정.
 
 | # | 시간 | 화면 | 자막(국문) / English | 내레이션(선택) |
@@ -26,8 +26,8 @@
 GenRank.com의 AI 추천 브랜드 순위를 블록으로 쌓는 1분 웹게임입니다.
 블록 너비는 실제 GenRank 점수, 꼭대기는 이번 주 1위 브랜드. 무게중심이 받침대를 벗어나면 탑이 무너집니다.
 데이터: GenRank.com API v2 (/categories/{key}/rankings, /categories, /runs) — 출처: GenRank.com
-플레이: https://<user>.github.io/rank-tower/  ·  English: https://<user>.github.io/rank-tower/en/
-코드(GitHub): https://github.com/<user>/rank-tower
+플레이: https://galgory18.github.io/rank-tower/  ·  English: https://galgory18.github.io/rank-tower/en/
+코드(GitHub): https://github.com/galgory18/rank-tower
 #젠랭크 #GenRank #RANK_TOWER
 ```
 - 썸네일: `docs/thumbnail.png`

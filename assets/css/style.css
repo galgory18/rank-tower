@@ -88,6 +88,7 @@ img, canvas { display: block; max-width: 100%; }
 /* ---------- HUD ---------- */
 .hud {
   display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+  scroll-margin-top: 10px;
 }
 .hud-cell {
   border: 2px solid var(--ink); background: var(--paper-3); padding: 6px 12px; border-radius: var(--radius);
@@ -183,6 +184,20 @@ img, canvas { display: block; max-width: 100%; }
 .stat-box b { font-family: var(--font-mono); font-size: 22px; font-variant-numeric: tabular-nums; }
 .screen-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
 .screen .note { font-size: 12px; color: var(--ink-2); margin: 8px 0 0; }
+
+/* share card preview + Web Share feedback */
+.share-preview {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px;
+  border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper-3);
+  box-shadow: var(--shadow-sm);
+}
+.share-preview img {
+  width: 84px; height: auto; aspect-ratio: 4 / 5; flex: none;
+  border: 1.5px solid var(--ink); background: var(--paper-2);
+}
+.share-preview figcaption { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
+.share-msg { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; color: var(--teal-2); }
+.foot-snap { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
 
 /* tutorial */
 .tut-card { margin: auto; max-width: 380px; width: 100%; border: 2px solid var(--ink); background: var(--paper-3); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }

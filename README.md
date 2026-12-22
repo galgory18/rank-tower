@@ -5,7 +5,7 @@
 - **한국어**: `/` · **English**: `/en/`
 - **장르**: 원버튼 스택 퍼즐 (PC: 클릭·스페이스 / 모바일: 탭)
 - **공모전**: GenRank.com 개발·영상 공모전 2027 — 개발 트랙 출품작
-- **데이터 출처**: [GenRank.com](https://www.genrank.com) — 화면 곳곳에 `출처: GenRank.com` 표기
+- **데이터 출처**: [GenRank.com](https://www.genrank.com) — 화면 곳곳에 `출처: GenRank.com` 표기. 현재 배포본은 **정적 스냅샷(`data/snapshot.json`) 방식**이며, 2026-12-21 19:49 KST에 만든 오프라인 시드(한국어 측정 주 2026-52 / 영어 2026-49)를 보여 줍니다. 실시간 API를 브라우저에서 직접 호출하지 않습니다.
 
 ---
 
@@ -17,8 +17,8 @@
 | 쌓기 | 8위 브랜드 블록이 크레인에 걸려 좌우로 움직입니다. 탭·클릭·스페이스로 떨어뜨려 아래 블록 위에 얹습니다. |
 | 점수 | 아래 블록 중심에서 ±6px 안에 맞히면 **완벽(+200, 콤보 +1, 콤보 1당 +40)**, ±16px은 좋아요(+100), 그 밖은 안착(+40). 세 번 놓치면 기둥이 바닥나 게임 오버. |
 | 무게중심 | 쌓은 블록들의 무게중심이 받침대 안쪽 한계(±96px)를 넘으면 탑이 무너집니다. 큰 블록(1위)이 위에 오기 때문에 가운데 정렬이 중요합니다. |
-| 발견 | 1위 블록을 올리면 그 지수의 실제 숫자로 만든 사실 3줄(1·2위 격차, 가장 좁은 한 칸, 가장 큰 벽)과 전체 지수 중 1·2위가 가장 가까운 곳('이번 주 발견')이 나옵니다. |
-| 공유 | 완성된 탑은 1080×1350 PNG로 저장하거나 기록 문구를 복사할 수 있습니다. |
+| 발견 | 1위 블록을 올리면 그 지수의 실제 숫자로 만든 사실 3줄(1·2위 격차, 가장 좁은 한 칸, 가장 큰 벽)과 전체 지수 중 1·2위가 가장 가까운 곳('스냅샷 발견')이 나옵니다. |
+| 공유 | 클리어/결과 화면에서 완성된 탑을 1080×1350 공유 카드(PNG)로 **바로 미리 보고**, Web Share(지원 시 PNG 파일 포함) 버튼으로 공유하거나, 기록을 복사·PNG로 저장할 수 있습니다. 미지원 브라우저에서는 기록 복사/사진 저장으로 안내하며 폴백합니다. |
 
 ### 심사 기준(GenRank 개발 트랙 10개 항목)과 이 게임의 대응
 
@@ -30,7 +30,7 @@
 | 핵심 기능 | 8개 블록·3개 지수·1분 완주. 플레이 중 오른쪽 '이번 지수' 판이 실제 순위표(점수·전주 대비·GenRank 링크)로 채워지고, 놓친 블록은 기둥을 잃고 같은 블록으로 재도전합니다. |
 | 디자인과 만듦새 | 인쇄 공방·나무 블록 느낌(따뜻한 종이, 잉크 외곽선, 버밀리온·머스터드·틸). 보라/파랑 그라데이션·이모지 아이콘·유리 상자·비슷한 카드 격자 없음. 문구는 이 서비스에 맞게 구체적으로 작성. |
 | 검색 노출 | 정적 생성(SSG). `index.html` 첫 HTML에 제목·소개·오늘의 탑 3개 지수·1위·사용법·이번 주 발견·전체 지수 목록이 들어 있음. 페이지마다 title·meta description·og:image(`assets/og/*.png`), 지수(`c/…`)·브랜드(`e/…`)·질문(`q/…`)별 개별 주소, `sitemap.xml`, `robots.txt` 허용. |
-| GenRank.com 연결 | 순위 행마다 해당 브랜드 GenRank 페이지로 가는 `↗` 링크, 지수 제목 옆 "GenRank.com에서 이 지수 보기", 측정 주·에디션 표기, 하단 `출처: GenRank.com`, 질문 페이지 링크. 응답은 스냅샷으로 저장해 쓰고 주간 작업/프록시가 새 측정이 나오면 다시 읽습니다. |
+| GenRank.com 연결 | 순위 행마다 해당 브랜드 GenRank 페이지로 가는 `↗` 링크, 지수 제목 옆 "GenRank.com에서 이 지수 보기", 측정 주·에디션·스냅샷 생성 시각 표기, 하단 `출처: GenRank.com`, 질문 페이지 링크. 응답은 정적 스냅샷(`data/snapshot.json`)에 저장해 쓰며, 실시간 API를 직접 호출하지 않습니다. API 키를 연결해 주간 작업을 돌리면 API v2 응답으로 스냅샷과 페이지를 다시 만듭니다. |
 | 안정성 | API 키는 서버 환경변수/Secret에만 둠(저장소·화면에 없음). 로딩·지연("응답이 조금 늦어지고 있어요")·실패(재시도 버튼 + 스냅샷 설명)·데이터 없음(8개 미만 지수 제외) 상태 처리. 이 README에 실행법·API 경로 기재. |
 | 확산 | 공개 GitHub 저장소(스타·포크), 시연 영상 + 소개 글. `docs/submission_pack.md`에 문구 준비. |
 
@@ -47,7 +47,7 @@ cd contests/genrank_game
 python3 scripts/build_seed_snapshot.py
 
 # 정적 페이지 167장 + OG 이미지 생성
-python3 scripts/build_static.py            # 사이트 주소를 넣으려면: --site-url https://<user>.github.io/rank-tower
+python3 scripts/build_static.py            # 사이트 주소를 넣으려면: --site-url https://galgory18.github.io/rank-tower
 
 # 로컬 서버 (시드 스냅샷 모드)
 python3 scripts/dev_server.py              # http://127.0.0.1:8765/
@@ -59,13 +59,17 @@ GENRANK_API_KEY=grk_... python3 scripts/dev_server.py
 - `python3 scripts/dev_server.py` 없이 `index.html`을 바로 열어도(파일 URL) 게임은 동작하지만, `fetch('data/snapshot.json')` 때문에 로컬 서버 사용을 권장합니다.
 - 첫 방문 시 튜토리얼이 자동으로 열립니다(3단계). `data/snapshot.json`이 없으면 오류 안내와 재시도 버튼이 표시됩니다.
 
-## 3. 배포 (정우님 계정으로 하는 단계)
+## 3. 배포 (현재 상태: https://galgory18.github.io/rank-tower/)
 
-1. GitHub에 **public** 저장소를 만들고(예: `rank-tower`) 이 폴더(`contests/genrank_game/`)의 내용을 push합니다.
-2. 저장소 **Settings → Pages**에서 `main` 브랜치 `/ (root)`를 선택하면 `https://<user>.github.io/rank-tower/`가 배포됩니다. (빌드된 HTML이 이미 저장소에 들어 있으므로 별도 빌드 단계가 없습니다.)
-3. **Settings → Secrets and variables → Actions**에 `GENRANK_API_KEY`(GenRank 참가 등록으로 받은 `grk_…` 키)를 추가하고 **Variables**에 `RT_SITE_URL`(예: `https://<user>.github.io/rank-tower`)을 넣습니다.
-4. **Actions → refresh-genrank-snapshot → Run workflow**를 한 번 실행하면 `data/snapshot.json`과 모든 정적 페이지가 API v2 응답으로 다시 만들어집니다(이후 매주 월요일 06:00 KST 자동).
-5. (선택) 실시간 체크 프록시: `worker/`의 Cloudflare Worker를 배포하고(`wrangler kv namespace create RT_KV`, `wrangler secret put GENRANK_API_KEY`, `wrangler deploy`), 사이트를 `--proxy`로 다시 빌드하면(`python3 scripts/build_static.py --site-url … --proxy`) 페이지가 `/api/genrank/snapshot`을 먼저 조회합니다. Worker가 없어도 주간 Action만으로 동작합니다.
+- 공개 저장소: https://github.com/galgory18/rank-tower (Public, `main` 브랜치, GitHub Pages `main` / `/ (root)`)
+- 배포 URL: https://galgory18.github.io/rank-tower/ · 영문: https://galgory18.github.io/rank-tower/en/
+- 현재 배포본은 **정적 스냅샷(오프라인 시드) 모드**입니다: `data/snapshot.json`의 `meta.source`는 `genrank-public-web`, `generated_at`은 2026-12-21 19:49 KST이며, 한국어 측정 주 2026-52(10개 지수) · 영어 2026-49(4개 지수)입니다. 화면 헤더·푸터·정보 패널에 이 측정 주와 생성 시각이 표시됩니다. `GENRANK_API_KEY` Secret은 아직 설정하지 않았습니다.
+
+배포/갱신 절차:
+1. 이 폴더(`contests/genrank_game/`)를 `galgory18/rank-tower` 저장소에 반영합니다(빌드된 HTML이 저장소에 들어 있으므로 Pages는 별도 빌드 단계가 없습니다).
+2. **Settings → Secrets and variables → Actions**에 `GENRANK_API_KEY`(GenRank 참가 등록으로 받은 `grk_…` 키)를 추가하고 **Variables**에 `RT_SITE_URL`=`https://galgory18.github.io/rank-tower`을 넣습니다.
+3. **Actions → refresh-genrank-snapshot → Run workflow**를 한 번 실행하면 `data/snapshot.json`과 모든 정적 페이지가 API v2 응답으로 다시 만들어집니다(이후 매주 월요일 06:00 KST 자동).
+4. (선택) 실시간 체크 프록시: `worker/`의 Cloudflare Worker를 배포하고(`wrangler kv namespace create RT_KV`, `wrangler secret put GENRANK_API_KEY`, `wrangler deploy`), 사이트를 `--proxy`로 다시 빌드하면(`python3 scripts/build_static.py --site-url https://galgory18.github.io/rank-tower --proxy`) 페이지가 `/api/genrank/snapshot`을 먼저 조회합니다. Worker가 없어도 주간 Action만으로 동작합니다.
 
 > API 키는 절대 저장소에 커밋하지 마세요. `scripts/refresh_snapshot.py`는 환경변수 `GENRANK_API_KEY`만 읽고, `data/snapshot.json`에는 키가 들어가지 않습니다.
 
@@ -78,18 +82,18 @@ GENRANK_API_KEY=grk_... python3 scripts/dev_server.py
 | `GET /categories/{key}/rankings?language=ko\|en&limit=10` | 블록 8개(순위·브랜드·점수·전주 대비 `previous_rank`) — 게임의 핵심 결과 |
 | `GET /categories/{key}/questions?language=ko\|en&limit=12` | 지수 페이지·질문 페이지(`q/…`) |
 
-- **캐시/갱신**: 결과는 `data/snapshot.json`에 저장합니다. 주간 Action이 `/runs`를 확인해 새 주가 완료되었으면 경로들을 다시 읽어 스냅샷과 HTML을 재생성합니다. dev 서버/Worker 프록시는 `/runs`를 10분에 한 번만 확인하고 새 주면 다시 읽어 캐시를 갱신합니다.
+- **캐시/갱신**: 결과는 `data/snapshot.json`에 저장합니다. 주간 Action이 `/runs`를 확인해 새 주가 완료되었으면 경로들을 다시 읽어 스냅샷과 HTML을 재생성합니다. dev 서버/Worker 프록시는 `/runs`를 10분에 한 번만 확인하고 새 주면 다시 읽어 캐시를 갱신합니다. **현재 배포본은 API 키 없이 만든 오프라인 시드 스냅샷을 정적으로 서빙하며 브라우저에서 실시간 API를 호출하지 않습니다.** 페이지의 헤더·푸터·정보 패널(`#bomSourceNote`)에 `정적 스냅샷 · 측정 주 … · 생성 2026-12-21 19:49 KST`처럼 그대로 표시됩니다.
 - **호출 한도**: 공모전 참가 키는 분당 30건·하루 1,000건·한 달 10,000건입니다. 스크립트는 기본 2.1초 간격으로 호출하며(분당 약 28건), 429 응답의 `Retry-After`를 존중합니다. 200개 지수 × 주 1회 ≈ 월 800건으로 한도 안에 들어갑니다.
 - **키 보안**: 키는 `Authorization: Bearer` 헤더에만 쓰고 저장소·HTML·스냅샷에 남기지 않습니다. 브라우저는 GenRank API를 직접 부르지 않고(서버 프록시 또는 저장된 스냅샷만 사용) 합니다.
 
 ### 오프라인 시드에 대하여
 
-이 저장소의 `data/snapshot.json`은 **GenRank.com 공개 지수 페이지**(한국 10개 지수 주 2026-52 / 2026-12-20 에디션, 북미 4개 지수 2026-49 / 2026-12-01 에디션)에서 추린 시드입니다. `meta.source`가 `genrank-public-web`으로 표시되며, 정우님이 API 키로 `refresh_snapshot.py`를 한 번 실행하면 `genrank-api-v2`로 바뀌면서 전체 지수로 확장됩니다. 시드의 브랜드 링크(`e/…`)·지수 링크(`c/…`)는 GenRank.com 공개 URL 규칙을 따르며, API로 갱신하면 응답의 `slug`로 다시 만들어집니다.
+이 저장소의 `data/snapshot.json`은 **GenRank.com 공개 지수 페이지**(한국 10개 지수 주 2026-52 / 2026-12-20 에디션, 북미 4개 지수 2026-49 / 2026-12-01 에디션)에서 2026-12-21 19:49 KST에 추린 시드입니다. `meta.source`가 `genrank-public-web`으로 표시되며, 정우님이 API 키로 `refresh_snapshot.py`를 한 번 실행하면 `genrank-api-v2`로 바뀌면서 전체 지수로 확장됩니다. 시드의 브랜드 링크(`e/…`)·지수 링크(`c/…`)는 GenRank.com 공개 URL 규칙을 따르며, API로 갱신하면 응답의 `slug`로 다시 만들어집니다. 영어판(`/en/`)은 한국어판과 같은 시각에 생성된 영문 에디션 기준 주(2026-49)를 그대로 표시하며, 한국어 측정 주(2026-52)를 영어판에 옮겨 적지 않습니다. API 문서 링크는 `https://www.genrank.com/api/v2/docs.md`(평문)와 `https://www.genrank.com/api/v2/docs`(OpenAPI 3.1)를 함께 둡니다.
 
 ## 5. 프로젝트 구조
 
 ```
-index.html, en/index.html     게임 (첫 HTML에 소개·오늘의 탑·이번 주 발견 포함)
+index.html, en/index.html     게임 (첫 HTML에 소개·오늘의 탑·스냅샷 발견 포함)
 c/, e/, q/                    지수·브랜드·질문 정적 페이지 (en/ 아래 동일)
 assets/css/style.css          디자인 시스템 (종이·잉크, 반응형)
 assets/js/i18n.js             한국어/English 문자열

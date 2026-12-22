@@ -115,29 +115,58 @@ def main():
         report["checks"]["title"] = page.title()
         report["checks"]["h1"] = page.inner_text("h1")
         report["checks"]["preHtmlToday"] = page.evaluate("document.querySelectorAll('#todayList li').length")
+        report["checks"]["koFooter"] = page.inner_text("footer")
+        report["checks"]["koWeekChip"] = page.inner_text("#weekChip")
+        report["checks"]["koBomSource"] = page.inner_text("#bomSourceNote")
+        report["checks"]["docLinks"] = page.evaluate("Array.from(document.querySelectorAll('a[href*=\"docs.md\"], a[href*=\"api/v2/docs\"]')).map(a => a.href)")
         shot(page, "01_start_ko.png")
 
-        # tutorial
-        page.click("#tutBtn")
+        # tutorial (first visit: pressing Start opens the tutorial, finishing it starts the run)
+        page.evaluate("window.scrollTo(0, 900)")
+        page.wait_for_timeout(150)
+        page.click("#playBtn")
         page.wait_for_timeout(300)
         shot(page, "02_tutorial_ko.png")
         report["checks"]["tutTitle"] = page.inner_text("#tutTitle")
-        page.click("#tutSkip")
-
-        # start run (tutorial marked as seen now)
-        page.click("#playBtn")
+        # keys during the tutorial must not scroll the page
+        page.evaluate("document.activeElement && document.activeElement.blur && document.activeElement.blur()")
+        page.evaluate("window.scrollTo(0, 900)")
+        page.wait_for_timeout(120)
+        ty0 = page.evaluate("window.scrollY")
+        page.keyboard.press("ArrowDown")
+        page.keyboard.press("Space")
+        page.wait_for_timeout(150)
+        ty1 = page.evaluate("window.scrollY")
+        report["checks"]["tutKeyScrollDelta"] = ty1 - ty0
+        # finish the 3 tutorial steps via DOM clicks (no Playwright auto-scroll), last click = 시작! → beginRun
+        for _ in range(2):
+            page.evaluate("document.querySelector('#tutNext').click()")
+            page.wait_for_timeout(120)
+        page.evaluate("document.querySelector('#tutNext').click()")
         wait_phase(page, "playing")
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(1000)
+        report["checks"]["afterTutHudTop"] = page.evaluate("Math.round(document.querySelector('.hud').getBoundingClientRect().top)")
+        report["checks"]["afterTutScrollY"] = page.evaluate("window.scrollY")
+        page.wait_for_timeout(200)
         st = snapshot(page)
         report["checks"]["runStages"] = st["stages"]
         report["checks"]["bomRows"] = page.evaluate("document.querySelectorAll('#bomList .bom-row').length")
 
-        # real input check: keyboard Space drops the block
+        # real input check: keyboard Space drops the block and does not scroll the page
         page.evaluate("document.activeElement && document.activeElement.blur()")
-        page.wait_for_timeout(120)
+        # wait until the crane is near the plinth centre so the first real keyboard drop lands safely
+        page.wait_for_function("window.__RT__.state.phase === 'playing' && Math.abs(window.__RT__.state.crane.x - 240) < 24", timeout=10000)
+        sy0 = page.evaluate("window.scrollY")
         page.keyboard.press("Space")
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(100)
         report["checks"]["spaceStartsDrop"] = phase(page) in ("dropping",)
+        for _ in range(3):
+            page.keyboard.press("ArrowDown")
+            page.keyboard.press("Space")
+            page.wait_for_timeout(40)
+        page.wait_for_timeout(120)
+        sy1 = page.evaluate("window.scrollY")
+        report["checks"]["playKeyScrollDelta"] = sy1 - sy0
         page.wait_for_timeout(700)
 
         # play stage 1 with steady perfects until 4 blocks placed → screenshot mid-play
@@ -152,6 +181,19 @@ def main():
         report["checks"]["afterStage1"] = snapshot(page)
         report["checks"]["clearText"] = page.inner_text("#clearFacts")
         shot(page, "04_clear_ko.png")
+
+        # share card preview + Web Share button (fallback path in headless Linux)
+        try:
+            page.wait_for_function("document.querySelector('#sharePreview') && document.querySelector('#sharePreview').complete && document.querySelector('#sharePreview').naturalWidth > 0", timeout=6000)
+            report["checks"]["sharePreview"] = page.evaluate("(() => { const i = document.querySelector('#sharePreview'); return { naturalWidth: i.naturalWidth, naturalHeight: i.naturalHeight, srcPrefix: i.src.slice(0, 22), visible: !document.querySelector('#sharePreviewWrap').hidden }; })()")
+        except Exception as e:
+            report["checks"]["sharePreview"] = "error: " + str(e)[:120]
+        report["checks"]["shareBtnVisible"] = page.is_visible("#shareBtn")
+        report["checks"]["hasWebShare"] = page.evaluate("typeof navigator.share === 'function'")
+        page.click("#shareBtn")
+        page.wait_for_timeout(500)
+        report["checks"]["shareMsgVisible"] = page.is_visible("#shareMsg")
+        report["checks"]["shareMsg"] = page.inner_text("#shareMsg") if page.is_visible("#shareMsg") else ""
 
         # save poster (download)
         try:
@@ -176,7 +218,11 @@ def main():
         page.wait_for_timeout(800)
         report["checks"]["final"] = snapshot(page)
         report["checks"]["finalStats"] = page.inner_text("#clearStats")
+        report["checks"]["finalSharePreview"] = page.evaluate("(() => { const i = document.querySelector('#sharePreview'); return { naturalWidth: i.naturalWidth, naturalHeight: i.naturalHeight }; })()")
         shot(page, "06_final_ko.png")
+        page.evaluate("var sc = document.querySelector('#screenClear'); sc.scrollTop = sc.scrollHeight;")
+        page.wait_for_timeout(150)
+        shot(page, "06b_final_share_ko.png")
 
         # copy result
         page.click("#copyBtnFinal")
@@ -274,6 +320,11 @@ def main():
         page.wait_for_timeout(900)
         report["checks"]["enTitle"] = page.title()
         report["checks"]["enH1"] = page.inner_text("h1")
+        report["checks"]["enFooter"] = page.inner_text("footer")
+        report["checks"]["enWeekChip"] = page.inner_text("#weekChip")
+        report["checks"]["enBomSource"] = page.inner_text("#bomSourceNote")
+        report["checks"]["enOgImage"] = page.get_attribute('meta[property="og:image"]', "content")
+        report["checks"]["enHasKoreanSourceWord"] = "출처" in page.inner_text("body")
         shot(page, "14_start_en.png")
         page.click("#playBtn")
         wait_phase(page, "playing")
@@ -287,6 +338,8 @@ def main():
         shot(page, "16_clear_en.png")
         page.goto(BASE + "/en/c/software-creative-uidesign.html", wait_until="load")
         page.wait_for_timeout(400)
+        report["checks"]["enCategoryHasKoreanSourceWord"] = "출처" in page.inner_text("body")
+        report["checks"]["enCategoryOg"] = page.get_attribute('meta[property="og:image"]', "content")
         shot(page, "17_category_en.png")
         ctx.close()
 
