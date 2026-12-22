@@ -937,7 +937,7 @@
   }
 
   function shareTextNow() {
-    return t("share.text", { score: fmt(S.score), combo: S.bestCombo, stages: S.stages.length, url: shareUrl() });
+    return t("share.text", { score: fmt(S.score), combo: S.bestCombo, stages: Math.min(S.stages.length, S.stage + 1), url: shareUrl() });
   }
 
   function legacyCopy(text) {
